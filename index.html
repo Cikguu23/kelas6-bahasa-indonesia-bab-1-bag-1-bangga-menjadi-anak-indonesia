@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Bahasa Indonesia - Kelas 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/file-saver/dist/FileSaver.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1e88e5 0%, #ff9800 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #4a6bff, #2196f3);
+            color: white;
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #2196f3, #4a6bff);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #ff9800, #ff5722);
+            color: white;
+            border: none;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(45deg, #ff5722, #ff9800);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+        
+        .menu-item {
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .menu-item.materi {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+        }
+        
+        .menu-item.quiz {
+            background: linear-gradient(45deg, #2196F3, #03A9F4);
+        }
+        
+        .menu-item.peringkat {
+            background: linear-gradient(45deg, #9C27B0, #673AB7);
+        }
+        
+        .menu-item.rekap {
+            background: linear-gradient(45deg, #FF9800, #FFC107);
+        }
+        
+        .menu-item.export {
+            background: linear-gradient(45deg, #F44336, #E91E63);
+        }
+        
+        .quiz-option {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+            background-color: white;
+        }
+        
+        .quiz-option:hover {
+            background-color: #f5f5f5;
+            border-color: #bdbdbd;
+        }
+        
+        .quiz-option.selected {
+            background-color: #e3f2fd;
+            border-color: #2196F3;
+        }
+        
+        .quiz-option.correct {
+            background-color: #e8f5e9;
+            border-color: #4CAF50;
+        }
+        
+        .quiz-option.incorrect {
+            background-color: #ffebee;
+            border-color: #F44336;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(45deg, #4a6bff, #2196f3);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        .badge {
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        
+        .badge-primary {
+            background: linear-gradient(45deg, #4a6bff, #2196f3);
+        }
+        
+        .badge-success {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+        }
+        
+        .badge-warning {
+            background: linear-gradient(45deg, #FF9800, #FFC107);
+        }
+        
+        .badge-danger {
+            background: linear-gradient(45deg, #F44336, #E91E63);
+        }
+        
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #333;
+            margin-right: 15px;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th, .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .table th {
+            font-weight: 700;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        
+        .table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            border-radius: 50%;
+            animation: fall 3s ease-in infinite;
+            z-index: 1000;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .character {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 150px;
+            height: 150px;
+            transition: all 0.3s ease;
+        }
+        
+        .character:hover {
+            transform: scale(1.1);
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Beranda -->
+        <div id="beranda" class="container mx-auto py-10 px-4">
+            <div class="card text-center">
+                <div class="flex justify-center mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#4a6bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-4xl font-bold mb-4 text-gray-800">Media Pembelajaran Interaktif</h1>
+                <h2 class="text-2xl font-semibold mb-6 text-gray-700">Bahasa Indonesia Kelas 6</h2>
+                <div class="bg-blue-100 p-4 rounded-lg mb-6">
+                    <h3 class="text-xl font-bold text-blue-800 mb-2">Bab 1: Bangga Menjadi Anak Indonesia</h3>
+                    <p class="text-blue-700">Materi: Tokoh Cerita dan Sifatnya</p>
+                </div>
+                <div class="animate-bounce mb-8">
+                    <button id="btnMulai" class="btn btn-primary text-lg px-10 py-4">
+                        Mulai Belajar
+                    </button>
+                </div>
+                <div class="flex justify-center space-x-4 mt-6">
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 20V10"></path>
+                                <path d="M18 20V4"></path>
+                                <path d="M6 20v-6"></path>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-semibold">Materi</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2196F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-semibold">Quiz</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9C27B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                                <line x1="6" y1="1" x2="6" y2="4"></line>
+                                <line x1="10" y1="1" x2="10" y2="4"></line>
+                                <line x1="14" y1="1" x2="14" y2="4"></line>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-semibold">Peringkat</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF9800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-semibold">Rekap</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu -->
+        <div id="menu" class="container mx-auto py-10 px-4 hidden">
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Menu Pembelajaran</h2>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-600">Bahasa Indonesia Kelas 6</p>
+                        <p class="text-lg font-semibold text-blue-600">Bab 1: Bangga Menjadi Anak Indonesia</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="menu-item materi" onclick="showSection('materi')">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                            Materi
+                        </div>
+                    </div>
+                    <div class="menu-item quiz" onclick="showSection('quiz-intro')">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            Quiz
+                        </div>
+                    </div>
+                    <div class="menu-item peringkat" onclick="showSection('peringkat')">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3">
+                                <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                                <line x1="6" y1="1" x2="6" y2="4"></line>
+                                <line x1="10" y1="1" x2="10" y2="4"></line>
+                                <line x1="14" y1="1" x2="14" y2="4"></line>
+                            </svg>
+                            Peringkat
+                        </div>
+                    </div>
+                    <div class="menu-item rekap" onclick="showSection('rekap')">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                            Rekap
+                        </div>
+                    </div>
+                    <div class="menu-item export" onclick="showSection('export')">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Export to Excel
+                        </div>
+                    </div>
+                    <div class="menu-item" style="background: linear-gradient(45deg, #607D8B, #455A64);" onclick="showSection('beranda')">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-3">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                            </svg>
+                            Kembali ke Beranda
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Materi -->
+        <div id="materi" class="container mx-auto py-10 px-4 hidden">
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <button class="btn btn-secondary" onclick="showSection('menu')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        Kembali
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Materi Pembelajaran</h2>
+                </div>
+                
+                <div class="bg-blue-50 p-6 rounded-lg mb-6">
+                    <h3 class="text-xl font-bold text-blue-800 mb-4">Tokoh Cerita dan Sifatnya</h3>
+                    <div class="flex items-start mb-6">
+                        <div class="bg-blue-200 rounded-full p-2 mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e88e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 16v-4"></path>
+                                <path d="M12 8h.01"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-blue-700 mb-2">Pengertian Tokoh Cerita</h4>
+                            <p class="text-gray-700 mb-4">Tokoh utama cerita dapat berupa manusia, hewan, atau benda yang mengalami permasalahan di dalam cerita.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start mb-6">
+                        <div class="bg-green-200 rounded-full p-2 mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-green-700 mb-2">Plot atau Alur Cerita</h4>
+                            <p class="text-gray-700 mb-4">Plot adalah rangkaian kejadian dalam sebuah cerita yang mempunyai hubungan sebab-akibat. Plot menggambarkan bagaimana tokoh cerita menyelesaikan permasalahannya.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start mb-6">
+                        <div class="bg-purple-200 rounded-full p-2 mr-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9C27B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="text-lg font-semibold text-purple-700 mb-2">Watak atau Sifat Tokoh</h4>
+                            <p class="text-gray-700 mb-4">Tindakan atau perbuatan tokoh dipengaruhi oleh watak atau sifatnya. Contohnya pada cerita "Aku Anak Indonesia", tokoh Juna memiliki sifat ramah, senang berteman, dan menikmati menjadi pusat perhatian.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-lg mb-6">
+                        <h4 class="text-lg font-semibold text-yellow-700 mb-2">Contoh Analisis Tokoh</h4>
+                        <p class="text-gray-700 mb-2">Pada cerita "Aku Anak Indonesia", tokoh Juna memiliki sifat ramah, senang berteman, dan menikmati menjadi pusat perhatian. Ia mencairkan keraguan Hana dengan komentar-komentar lucunya.</p>
+                        <p class="text-gray-700">Hubungan antara sifat tokoh dan apa yang dilakukannya dalam cerita membantumu menyimpulkan runtutan alur cerita.</p>
+                    </div>
+                </div>
+                
+                <div class="bg-orange-50 p-6 rounded-lg mb-6">
+                    <h3 class="text-xl font-bold text-orange-800 mb-4">Formulir</h3>
+                    <p class="text-gray-700 mb-4">Formulir adalah kertas berisi pertanyaan resmi yang harus diisi. Kita biasanya menuliskan identitas diri di lembar formulir, seperti nama, alamat, tempat dan tanggal lahir.</p>
+                    <p class="text-gray-700">Formulir yang sudah dilengkapi adalah pernyataan resmi yang bisa merupakan permohonan (formulir pendaftaran), pemesanan (formulir order), atau penilaian.</p>
+                </div>
+                
+                <div class="bg-red-50 p-6 rounded-lg">
+                    <h3 class="text-xl font-bold text-red-800 mb-4">Bahasa Indonesia</h3>
+                    <p class="text-gray-700 mb-4">Bahasa Indonesia lahir pada 28 Oktober 1928. Pada saat itu, para pemuda dari berbagai pelosok nusantara berkumpul dalam rapat pemuda dan berikrar:</p>
+                    <ol class="list-decimal pl-6 mb-4">
+                        <li class="mb-2">Bertumpah darah yang satu, tanah air Indonesia</li>
+                        <li class="mb-2">Berbangsa yang satu, bangsa Indonesia</li>
+                        <li class="mb-2">Menjunjung bahasa persatuan, bahasa Indonesia</li>
+                    </ol>
+                    <p class="text-gray-700">Ikrar para pemuda ini dikenal dengan nama Sumpah Pemuda. Unsur ketiga dari Sumpah Pemuda merupakan pernyataan tekad bahwa bahasa Indonesia merupakan bahasa persatuan bangsa Indonesia.</p>
+                </div>
+                
+                <div class="mt-8 text-center">
+                    <button class="btn btn-primary" onclick="showSection('quiz-intro')">
+                        Lanjut ke Quiz
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-2">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Intro -->
+        <div id="quiz-intro" class="container mx-auto py-10 px-4 hidden">
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <button class="btn btn-secondary" onclick="showSection('menu')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        Kembali
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Quiz Bahasa Indonesia</h2>
+                </div>
+                
+                <div class="bg-blue-50 p-6 rounded-lg mb-6">
+                    <h3 class="text-xl font-bold text-blue-800 mb-4">Sebelum Memulai Quiz</h3>
+                    <p class="text-gray-700 mb-4">Silakan isi data diri kamu terlebih dahulu:</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="namaSekolah" class="block text-gray-700 font-semibold mb-2">Nama Sekolah</label>
+                            <input type="text" id="namaSekolah" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Masukkan nama sekolah">
+                        </div>
+                        <div>
+                            <label for="namaSiswa" class="block text-gray-700 font-semibold mb-2">Nama Siswa</label>
+                            <input type="text" id="namaSiswa" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Masukkan nama lengkap">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-yellow-50 p-6 rounded-lg mb-6">
+                    <h3 class="text-xl font-bold text-yellow-800 mb-4">Petunjuk Quiz</h3>
+                    <ul class="list-disc pl-6 space-y-2 text-gray-700">
+                        <li>Quiz terdiri dari 10 soal pilihan ganda</li>
+                        <li>Setiap soal memiliki 4 pilihan jawaban</li>
+                        <li>Pilih jawaban yang menurut kamu benar</li>
+                        <li>Kamu dapat melanjutkan ke soal berikutnya setelah menjawab soal</li>
+                        <li>Nilai akan ditampilkan setelah kamu menyelesaikan semua soal</li>
+                    </ul>
+                </div>
+                
+                <div class="mt-8 text-center">
+                    <button id="btnMulaiQuiz" class="btn btn-primary" onclick="startQuiz()">
+                        Mulai Quiz
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-2">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div id="quiz" class="container mx-auto py-10 px-4 hidden">
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 rounded-full w-10 h-10 flex items-center justify-center mr-3">
+                            <span id="currentQuestionNumber" class="font-bold text-blue-800">1</span>
+                        </div>
+                        <span class="text-gray-600">dari <span id="totalQuestions">10</span> Soal</span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-600" id="quizStudentInfo">Nama Siswa</p>
+                        <p class="text-sm text-gray-600" id="quizSchoolInfo">Nama Sekolah</p>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="quizProgress" style="width: 10%;"></div>
+                </div>
+                
+                <div id="questionContainer" class="mb-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4" id="questionText">Pertanyaan akan muncul di sini</h3>
+                    
+                    <div class="space-y-4" id="optionsContainer">
+                        <div class="quiz-option" data-option="A">
+                            <div class="flex items-center">
+                                <div class="bg-blue-100 rounded-full w-8 h-8 flex items-center justify-center mr-3">
+                                    <span class="font-bold text-blue-800">A</span>
+                                </div>
+                                <span id="optionA">Pilihan A</span>
+                            </div>
+                        </div>
+                        <div class="quiz-option" data-option="B">
+                            <div class="flex items-center">
+                                <div class="bg-blue-100 rounded-full w-8 h-8 flex items-center justify-center mr-3">
+                                    <span class="font-bold text-blue-800">B</span>
+                                </div>
+                                <span id="optionB">Pilihan B</span>
+                            </div>
+                        </div>
+                        <div class="quiz-option" data-option="C">
+                            <div class="flex items-center">
+                                <div class="bg-blue-100 rounded-full w-8 h-8 flex items-center justify-center mr-3">
+                                    <span class="font-bold text-blue-800">C</span>
+                                </div>
+                                <span id="optionC">Pilihan C</span>
+                            </div>
+                        </div>
+                        <div class="quiz-option" data-option="D">
+                            <div class="flex items-center">
+                                <div class="bg-blue-100 rounded-full w-8 h-8 flex items-center justify-center mr-3">
+                                    <span class="font-bold text-blue-800">D</span>
+                                </div>
+                                <span id="optionD">Pilihan D</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 text-center">
+                    <button id="btnNextQuestion" class="btn btn-primary" disabled>
+                        Soal Berikutnya
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-2">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Result -->
+        <div id="quiz-result" class="container mx-auto py-10 px-4 hidden">
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <button class="btn btn-secondary" onclick="showSection('menu')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        Kembali ke Menu
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Hasil Quiz</h2>
+                </div>
+                
+                <div class="text-center mb-8">
+                    <div id="resultScoreContainer" class="inline-block bg-blue-50 rounded-full p-8 mb-4">
+                        <div class="text-5xl font-bold text-blue-600" id="resultScore">0</div>
+                        <div class="text-gray-600">Nilai</div>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold mb-2" id="resultMessage">Selamat!</h3>
+                    <p class="text-gray-600 mb-4" id="resultDetail">Kamu telah menyelesaikan quiz dengan baik.</p>
+                    
+                    <div class="flex justify-center space-x-4 mb-6">
+                        <div class="bg-green-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-green-600" id="correctAnswers">0</div>
+                            <div class="text-sm text-gray-600">Jawaban Benar</div>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-red-600" id="wrongAnswers">0</div>
+                            <div class="text-sm text-gray-600">Jawaban Salah</div>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-blue-600" id="totalQuizQuestions">10</div>
+                            <div class="text-sm text-gray-600">Total Soal</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-gray-700 mb-2">Informasi Siswa</h4>
+                        <p class="text-gray-600" id="resultStudentName">Nama Siswa: -</p>
+                        <p class="text-gray-600" id="resultSchoolName">Nama Sekolah: -</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-gray-700 mb-2">Informasi Quiz</h4>
+                        <p class="text-gray-600">Mata Pelajaran: Bahasa Indonesia</p>
+                        <p class="text-gray-600">Materi: Tokoh Cerita dan Sifatnya</p>
+                    </div>
+                </div>
+                
+                <div class="mt-8 text-center">
+                    <button class="btn btn-primary mr-4" onclick="showSection('peringkat')">
+                        Lihat Peringkat
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-2">
+                            <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                            <line x1="6" y1="1" x2="6" y2="4"></line>
+                            <line x1="10" y1="1" x2="10" y2="4"></line>
+                            <line x1="14" y1="1" x2="14" y2="4"></line>
+                        </svg>
+                    </button>
+                    <button class="btn btn-secondary" onclick="retakeQuiz()">
+                        Ulangi Quiz
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-2">
+                            <path d="M21.5 2v6h-6"></path>
+                            <path d="M2.5 12a10 10 0 0 1 19-3l-1 1"></path>
+                            <path d="M2.5 12a10 10 0 0 0 19 3l-1-1"></path>
+                            <path d="M2.5 22v-6h6"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Peringkat -->
+        <div id="peringkat" class="container mx-auto py-10 px-4 hidden">
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <button class="btn btn-secondary" onclick="showSection('menu')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        Kembali
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Peringkat</h2>
+                </div>
+                
+                <div class="flex flex-col md:flex-row gap-6 mb-8">
+                    <div class="md:w-1/3">
+                        <div class="bg-gradient-to-r from-purple-500 to-indigo-600 p-6 rounded-lg text-white text-center">
+                            <div class="text-xl font-bold mb-2">Peringkat Tertinggi</div>
+                            <div class="flex justify-center mb-4">
+                                <div class="bg-white rounded-full p-4 w-24 h-24 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="text-2xl font-bold mb-1" id="topRankerName">-</div>
+                            <div class="text-sm opacity-80 mb-2" id="topRankerSchool">-</div>
+                            <div class="text-3xl font-bold" id="topRankerScore">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:w-2/3">
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Statistik Quiz</h3>
+                            <div class="mb-6">
+                                <canvas id="rankingChart" height="200"></canvas>
+                            </div>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                                <div class="bg-blue-50 p-3 rounded-lg">
+                                    <div class="text-xl font-bold text-blue-600" id="totalParticipants">0</div>
+                                    <div class="text-sm text-gray-600">Total Peserta</div>
+                                </div>
+                                <div class="bg-green-50 p-3 rounded-lg">
+                                    <div class="text-xl font-bold text-green-600" id="averageScore">0</div>
+                                    <div class="text-sm text-gray-600">Rata-rata Nilai</div>
+                                </div>
+                                <div class="bg-yellow-50 p-3 rounded-lg">
+                                    <div class="text-xl font-bold text-yellow-600" id="highestScore">0</div>
+                                    <div class="text-sm text-gray-600">Nilai Tertinggi</div>
+                                </div>
+                                <div class="bg-red-50 p-3 rounded-lg">
+                                    <div class="text-xl font-bold text-red-600" id="lowestScore">0</div>
+                                    <div class="text-sm text-gray-600">Nilai Terendah</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Daftar Peringkat</h3>
+                    <div class="overflow-x-auto">
+                        <table class="table w-full">
+                            <thead>
+                                <tr>
+                                    <th class="text-left">Peringkat</th>
+                                    <th class="text-left">Nama</th>
+                                    <th class="text-left">Sekolah</th>
+                                    <th class="text-left">Nilai</th>
+                                    <th class="text-left">Waktu</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rankingTableBody">
+                                <!-- Ranking data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rekap -->
+        <div id="rekap" class="container mx-auto py-10 px-4 hidden">
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <button class="btn btn-secondary" onclick="showSection('menu')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        Kembali
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Rekap Nilai</h2>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm mb-6">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 md:mb-0">Daftar Nilai Siswa</h3>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div>
+                                <label for="filterSekolah" class="block text-gray-700 text-sm font-semibold mb-2">Filter Sekolah</label>
+                                <select id="filterSekolah" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="all">Semua Sekolah</option>
+                                    <!-- School options will be added dynamically -->
+                                </select>
+                            </div>
+                            <div>
+                                <label for="sortBy" class="block text-gray-700 text-sm font-semibold mb-2">Urutkan</label>
+                                <select id="sortBy" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="score-desc">Nilai (Tertinggi)</option>
+                                    <option value="score-asc">Nilai (Terendah)</option>
+                                    <option value="name-asc">Nama (A-Z)</option>
+                                    <option value="name-desc">Nama (Z-A)</option>
+                                    <option value="time-desc">Waktu (Terbaru)</option>
+                                    <option value="time-asc">Waktu (Terlama)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="table w-full">
+                            <thead>
+                                <tr>
+                                    <th class="text-left">No</th>
+                                    <th class="text-left">Nama</th>
+                                    <th class="text-left">Sekolah</th>
+                                    <th class="text-left">Nilai</th>
+                                    <th class="text-left">Benar</th>
+                                    <th class="text-left">Salah</th>
+                                    <th class="text-left">Waktu</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rekapTableBody">
+                                <!-- Recap data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Statistik Nilai</h3>
+                        <canvas id="scoreDistributionChart" height="250"></canvas>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Perbandingan Sekolah</h3>
+                        <canvas id="schoolComparisonChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export to Excel -->
+        <div id="export" class="container mx-auto py-10 px-4 hidden">
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <button class="btn btn-secondary" onclick="showSection('menu')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        Kembali
+                    </button>
+                    <h2 class="text-2xl font-bold text-gray-800">Export to Excel</h2>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm mb-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Pengaturan Export</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label for="exportFilterSekolah" class="block text-gray-700 text-sm font-semibold mb-2">Filter Sekolah</label>
+                            <select id="exportFilterSekolah" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="all">Semua Sekolah</option>
+                                <!-- School options will be added dynamically -->
+                            </select>
+                        </div>
+                        <div>
+                            <label for="exportSortBy" class="block text-gray-700 text-sm font-semibold mb-2">Urutkan</label>
+                            <select id="exportSortBy" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="score-desc">Nilai (Tertinggi)</option>
+                                <option value="score-asc">Nilai (Terendah)</option>
+                                <option value="name-asc">Nama (A-Z)</option>
+                                <option value="name-desc">Nama (Z-A)</option>
+                                <option value="time-desc">Waktu (Terbaru)</option>
+                                <option value="time-asc">Waktu (Terlama)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row gap-4 mb-6">
+                        <div class="md:w-1/2">
+                            <label for="exportFileName" class="block text-gray-700 text-sm font-semibold mb-2">Nama File</label>
+                            <input type="text" id="exportFileName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" value="Rekap_Nilai_Bahasa_Indonesia">
+                        </div>
+                        <div class="md:w-1/2">
+                            <label for="exportSheetName" class="block text-gray-700 text-sm font-semibold mb-2">Nama Sheet</label>
+                            <input type="text" id="exportSheetName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" value="Nilai_Siswa">
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button id="btnExportExcel" class="btn btn-primary" onclick="exportToExcel()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download Excel
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Preview Data</h3>
+                    <div class="overflow-x-auto">
+                        <table class="table w-full">
+                            <thead>
+                                <tr>
+                                    <th class="text-left">No</th>
+                                    <th class="text-left">Nama</th>
+                                    <th class="text-left">Sekolah</th>
+                                    <th class="text-left">Nilai</th>
+                                    <th class="text-left">Benar</th>
+                                    <th class="text-left">Salah</th>
+                                    <th class="text-left">Waktu</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exportTableBody">
+                                <!-- Export data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        const quizData = {
+            questions: [
+                {
+                    question: "Apa yang dimaksud dengan tokoh utama cerita?",
+                    options: [
+                        "Orang yang menulis cerita",
+                        "Manusia, hewan, atau benda yang mengalami permasalahan dalam cerita",
+                        "Tempat terjadinya cerita",
+                        "Waktu terjadinya cerita"
+                    ],
+                    answer: "B"
+                },
+                {
+                    question: "Apa yang dimaksud dengan plot dalam cerita?",
+                    options: [
+                        "Tempat terjadinya cerita",
+                        "Waktu terjadinya cerita",
+                        "Rangkaian kejadian dalam cerita yang mempunyai hubungan sebab-akibat",
+                        "Karakter dalam cerita"
+                    ],
+                    answer: "C"
+                },
+                {
+                    question: "Apa yang mempengaruhi tindakan atau perbuatan tokoh dalam cerita?",
+                    options: [
+                        "Watak atau sifatnya",
+                        "Tempat tinggalnya",
+                        "Pekerjaannya",
+                        "Umurnya"
+                    ],
+                    answer: "A"
+                },
+                {
+                    question: "Dalam cerita 'Aku Anak Indonesia', tokoh Juna memiliki sifat...",
+                    options: [
+                        "Pendiam dan pemalu",
+                        "Pemarah dan egois",
+                        "Ramah, senang berteman, dan menikmati menjadi pusat perhatian",
+                        "Sombong dan tidak peduli"
+                    ],
+                    answer: "C"
+                },
+                {
+                    question: "Apa yang dilakukan Juna untuk mencairkan keraguan Hana dalam cerita?",
+                    options: [
+                        "Memberikan hadiah",
+                        "Mengajaknya bermain",
+                        "Memberikan komentar-komentar lucu",
+                        "Memarahinya"
+                    ],
+                    answer: "C"
+                },
+                {
+                    question: "Apa yang dimaksud dengan formulir?",
+                    options: [
+                        "Kertas berisi pertanyaan resmi yang harus diisi",
+                        "Buku cerita",
+                        "Surat pribadi",
+                        "Kartu identitas"
+                    ],
+                    answer: "A"
+                },
+                {
+                    question: "Informasi apa yang biasanya dituliskan dalam formulir?",
+                    options: [
+                        "Cerita pengalaman pribadi",
+                        "Identitas diri seperti nama, alamat, tempat dan tanggal lahir",
+                        "Daftar belanja",
+                        "Jadwal kegiatan"
+                    ],
+                    answer: "B"
+                },
+                {
+                    question: "Formulir yang sudah dilengkapi bisa merupakan...",
+                    options: [
+                        "Cerita pendek",
+                        "Puisi",
+                        "Permohonan, pemesanan, atau penilaian",
+                        "Lagu"
+                    ],
+                    answer: "C"
+                },
+                {
+                    question: "Kapan bahasa Indonesia lahir?",
+                    options: [
+                        "17 Agustus 1945",
+                        "28 Oktober 1928",
+                        "1 Juni 1945",
+                        "21 April 1926"
+                    ],
+                    answer: "B"
+                },
+                {
+                    question: "Apa yang terjadi pada 28 Oktober 1928?",
+                    options: [
+                        "Indonesia merdeka",
+                        "Para pemuda dari berbagai pelosok nusantara berkumpul dalam rapat pemuda dan berikrar",
+                        "Bahasa Indonesia ditetapkan sebagai bahasa negara",
+                        "Presiden pertama Indonesia dilantik"
+                    ],
+                    answer: "B"
+                },
+                {
+                    question: "Apa yang dimaksud dengan Sumpah Pemuda?",
+                    options: [
+                        "Ikrar para pemuda pada 28 Oktober 1928",
+                        "Janji presiden saat dilantik",
+                        "Pernyataan kemerdekaan Indonesia",
+                        "Pidato presiden pertama"
+                    ],
+                    answer: "A"
+                },
+                {
+                    question: "Unsur ketiga dari Sumpah Pemuda adalah...",
+                    options: [
+                        "Bertumpah darah yang satu, tanah air Indonesia",
+                        "Berbangsa yang satu, bangsa Indonesia",
+                        "Menjunjung bahasa persatuan, bahasa Indonesia",
+                        "Menjaga persatuan dan kesatuan bangsa"
+                    ],
+                    answer: "C"
+                },
+                {
+                    question: "Kapan bahasa Indonesia dinyatakan kedudukannya sebagai bahasa negara?",
+                    options: [
+                        "28 Oktober 1928",
+                        "17 Agustus 1945",
+                        "18 Agustus 1945",
+                        "1 Juni 1945"
+                    ],
+                    answer: "C"
+                },
+                {
+                    question: "Dalam dokumen apa disebutkan bahwa bahasa negara ialah bahasa Indonesia?",
+                    options: [
+                        "Pancasila",
+                        "Undang-Undang Dasar 1945",
+                        "Sumpah Pemuda",
+                        "Proklamasi Kemerdekaan"
+                    ],
+                    answer: "B"
+                },
+                {
+                    question: "Secara teknis, yang disebut bahasa Indonesia pada saat itu adalah...",
+                    options: [
+                        "Bahasa Jawa",
+                        "Bahasa Sunda",
+                        "Bahasa Melayu Modern",
+                        "Bahasa Belanda"
+                    ],
+                    answer: "C"
+                },
+                {
+                    question: "Mengapa nama Indonesia digunakan untuk bahasa persatuan?",
+                    options: [
+                        "Karena nama Indonesia berasal dari kata Indus dan Nesia",
+                        "Untuk mengemban visi persatuan nasional",
+                        "Karena diperintahkan oleh pemerintah Belanda",
+                        "Karena lebih mudah diucapkan"
+                    ],
+                    answer: "B"
+                },
+                {
+                    question: "Apa arti kata Indonesia?",
+                    options: [
+                        "Tanah air tercinta",
+                        "Negara kepulauan",
+                        "Berasal dari kata Indus (Hindia) dan Nesia yang berarti kepulauan",
+                        "Tanah yang subur"
+                    ],
+                    answer: "C"
+                },
+                {
+                    question: "Pada era apa nama Indonesia sudah banyak digunakan sebagai nama-nama organisasi antikolonial?",
+                    options: [
+                        "Era reformasi",
+                        "Era kemerdekaan",
+                        "Era kebangkitan nasional",
+                        "Era orde baru"
+                    ],
+                    answer: "C"
+                },
+                {
+                    question: "Apa yang diterapkan oleh Belanda pada awal abad ke-20?",
+                    options: [
+                        "Politik etis",
+                        "Politik apartheid",
+                        "Politik diskriminasi",
+                        "Politik isolasi"
+                    ],
+                    answer: "A"
+                },
+                {
+                    question: "Apa yang disadari oleh kaum terdidik yang menguasai bahasa Belanda?",
+                    options: [
+                        "Bahwa bahasa Belanda lebih baik dari bahasa Indonesia",
+                        "Bahwa keterampilan berbahasa Belanda hanya dimiliki oleh sebagian kecil orang",
+                        "Bahwa bahasa Indonesia tidak cocok menjadi bahasa persatuan",
+                        "Bahwa bahasa Melayu lebih mudah dipelajari"
+                    ],
+                    answer: "B"
+                }
+            ],
+            students: [],
+            currentQuestions: [],
+            currentQuestionIndex: 0,
+            selectedAnswer: null,
+            currentStudent: {
+                name: "",
+                school: "",
+                score: 0,
+                correctAnswers: 0,
+                wrongAnswers: 0,
+                time: null
+            }
+        };
+
+        // Initialize the application
+        document.addEventListener("DOMContentLoaded", function() {
+            // Show beranda section by default
+            showSection("beranda");
+            
+            // Add event listeners
+            document.getElementById("btnMulai").addEventListener("click", function() {
+                showSection("menu");
+            });
+            
+            document.getElementById("btnMulaiQuiz").addEventListener("click", startQuiz);
+            document.getElementById("btnNextQuestion").addEventListener("click", nextQuestion);
+            
+            // Add event listeners for quiz options
+            const options = document.querySelectorAll(".quiz-option");
+            options.forEach(option => {
+                option.addEventListener("click", function() {
+                    selectAnswer(this.getAttribute("data-option"));
+                });
+            });
+            
+            // Add event listeners for filters
+            document.getElementById("filterSekolah").addEventListener("change", updateRekapTable);
+            document.getElementById("sortBy").addEventListener("change", updateRekapTable);
+            document.getElementById("exportFilterSekolah").addEventListener("change", updateExportTable);
+            document.getElementById("exportSortBy").addEventListener("change", updateExportTable);
+            
+            // Add sample data for testing
+            addSampleData();
+        });
+
+        // Function to show a specific section and hide others
+        function showSection(sectionId) {
+            const sections = ["beranda", "menu", "materi", "quiz-intro", "quiz", "quiz-result", "peringkat", "rekap", "export"];
+            
+            sections.forEach(section => {
+                document.getElementById(section).classList.add("hidden");
+            });
+            
+            document.getElementById(sectionId).classList.remove("hidden");
+            
+            // Update data when showing specific sections
+            if (sectionId === "peringkat") {
+                updateRankingTable();
+                updateRankingCharts();
+            } else if (sectionId === "rekap") {
+                updateSchoolFilter();
+                updateRekapTable();
+                updateRekapCharts();
+            } else if (sectionId === "export") {
+                updateExportSchoolFilter();
+                updateExportTable();
+            }
+        }
+
+        // Function to start the quiz
+        function startQuiz() {
+            const namaSekolah = document.getElementById("namaSekolah").value.trim();
+            const namaSiswa = document.getElementById("namaSiswa").value.trim();
+            
+            if (!namaSekolah || !namaSiswa) {
+                alert("Silakan isi nama sekolah dan nama siswa terlebih dahulu!");
+                return;
+            }
+            
+            // Set current student info
+            quizData.currentStudent = {
+                name: namaSiswa,
+                school: namaSekolah,
+                score: 0,
+                correctAnswers: 0,
+                wrongAnswers: 0,
+                time: new Date()
+            };
+            
+            // Display student info in quiz
+            document.getElementById("quizStudentInfo").textContent = "Nama: " + namaSiswa;
+            document.getElementById("quizSchoolInfo").textContent = "Sekolah: " + namaSekolah;
+            
+            // Select 10 random questions
+            quizData.currentQuestions = getRandomQuestions(quizData.questions, 10);
+            quizData.currentQuestionIndex = 0;
+            quizData.selectedAnswer = null;
+            
+            // Show first question
+            showQuestion(quizData.currentQuestionIndex);
+            
+            // Show quiz section
+            showSection("quiz");
+        }
+
+        // Function to get random questions
+        function getRandomQuestions(questions, count) {
+            const shuffled = [...questions].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        }
+
+        // Function to show a question
+        function showQuestion(index) {
+            const question = quizData.currentQuestions[index];
+            const questionNumber = index + 1;
+            const totalQuestions = quizData.currentQuestions.length;
+            
+            // Update question number and progress
+            document.getElementById("currentQuestionNumber").textContent = questionNumber;
+            document.getElementById("totalQuestions").textContent = totalQuestions;
+            document.getElementById("quizProgress").style.width = (questionNumber / totalQuestions * 100) + "%";
+            
+            // Update question text
+            document.getElementById("questionText").textContent = question.question;
+            
+            // Shuffle options
+            const shuffledOptions = [...question.options].sort(() => 0.5 - Math.random());
+            
+            // Update options
+            document.getElementById("optionA").textContent = shuffledOptions[0];
+            document.getElementById("optionB").textContent = shuffledOptions[1];
+            document.getElementById("optionC").textContent = shuffledOptions[2];
+            document.getElementById("optionD").textContent = shuffledOptions[3];
+            
+            // Reset selected answer
+            quizData.selectedAnswer = null;
+            document.querySelectorAll(".quiz-option").forEach(option => {
+                option.classList.remove("selected");
+            });
+            
+            // Disable next button until an answer is selected
+            document.getElementById("btnNextQuestion").disabled = true;
+        }
+
+        // Function to select an answer
+        function selectAnswer(option) {
+            // If already answered, do nothing
+            if (quizData.selectedAnswer !== null) return;
+            
+            quizData.selectedAnswer = option;
+            
+            // Highlight selected option
+            document.querySelectorAll(".quiz-option").forEach(opt => {
+                opt.classList.remove("selected");
+            });
+            document.querySelector(`.quiz-option[data-option="${option}"]`).classList.add("selected");
+            
+            // Enable next button
+            document.getElementById("btnNextQuestion").disabled = false;
+        }
+
+        // Function to go to next question
+        function nextQuestion() {
+            // Check if answer is correct
+            const currentQuestion = quizData.currentQuestions[quizData.currentQuestionIndex];
+            const selectedOption = document.querySelector(`.quiz-option[data-option="${quizData.selectedAnswer}"]`);
+            const selectedText = selectedOption.querySelector("span:last-child").textContent;
+            const correctOptionIndex = currentQuestion.options.indexOf(currentQuestion.options.find((_, index) => {
+                return String.fromCharCode(65 + index) === currentQuestion.answer;
+            }));
+            
+            if (quizData.selectedAnswer === currentQuestion.answer) {
+                quizData.currentStudent.correctAnswers++;
+            } else {
+                quizData.currentStudent.wrongAnswers++;
+            }
+            
+            // Move to next question or finish quiz
+            quizData.currentQuestionIndex++;
+            
+            if (quizData.currentQuestionIndex < quizData.currentQuestions.length) {
+                showQuestion(quizData.currentQuestionIndex);
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // Function to finish the quiz
+        function finishQuiz() {
+            // Calculate score
+            const totalQuestions = quizData.currentQuestions.length;
+            const correctAnswers = quizData.currentStudent.correctAnswers;
+            quizData.currentStudent.score = Math.round((correctAnswers / totalQuestions) * 100);
+            
+            // Update result page
+            document.getElementById("resultScore").textContent = quizData.currentStudent.score;
+            document.getElementById("correctAnswers").textContent = correctAnswers;
+            document.getElementById("wrongAnswers").textContent = quizData.currentStudent.wrongAnswers;
+            document.getElementById("totalQuizQuestions").textContent = totalQuestions;
+            document.getElementById("resultStudentName").textContent = "Nama Siswa: " + quizData.currentStudent.name;
+            document.getElementById("resultSchoolName").textContent = "Nama Sekolah: " + quizData.currentStudent.school;
+            
+            // Set result message based on score
+            let resultMessage = "";
+            let resultDetail = "";
+            
+            if (quizData.currentStudent.score >= 90) {
+                resultMessage = "Luar Biasa!";
+                resultDetail = "Kamu menguasai materi dengan sangat baik!";
+                createConfetti();
+            } else if (quizData.currentStudent.score >= 75) {
+                resultMessage = "Bagus Sekali!";
+                resultDetail = "Kamu memahami materi dengan baik!";
+            } else if (quizData.currentStudent.score >= 60) {
+                resultMessage = "Cukup Baik!";
+                resultDetail = "Kamu cukup memahami materi, tetapi masih perlu belajar lagi.";
+            } else {
+                resultMessage = "Terus Semangat!";
+                resultDetail = "Jangan menyerah, belajar lagi ya!";
+            }
+            
+            document.getElementById("resultMessage").textContent = resultMessage;
+            document.getElementById("resultDetail").textContent = resultDetail;
+            
+            // Add student to data
+            quizData.students.push({...quizData.currentStudent});
+            
+            // Show result page
+            showSection("quiz-result");
+        }
+
+        // Function to retake the quiz
+        function retakeQuiz() {
+            showSection("quiz-intro");
+        }
+
+        // Function to update ranking table
+        function updateRankingTable() {
+            const tableBody = document.getElementById("rankingTableBody");
+            tableBody.innerHTML = "";
+            
+            // Sort students by score (descending)
+            const sortedStudents = [...quizData.students].sort((a, b) => b.score - a.score);
+            
+            // Update top ranker info
+            if (sortedStudents.length > 0) {
+                document.getElementById("topRankerName").textContent = sortedStudents[0].name;
+                document.getElementById("topRankerSchool").textContent = sortedStudents[0].school;
+                document.getElementById("topRankerScore").textContent = sortedStudents[0].score;
+            }
+            
+            // Add rows to table
+            sortedStudents.forEach((student, index) => {
+                const row = document.createElement("tr");
+                
+                const rankCell = document.createElement("td");
+                rankCell.textContent = index + 1;
+                
+                const nameCell = document.createElement("td");
+                nameCell.textContent = student.name;
+                
+                const schoolCell = document.createElement("td");
+                schoolCell.textContent = student.school;
+                
+                const scoreCell = document.createElement("td");
+                scoreCell.innerHTML = `<span class="badge ${getScoreBadgeClass(student.score)}">${student.score}</span>`;
+                
+                const timeCell = document.createElement("td");
+                timeCell.textContent = formatDate(student.time);
+                
+                row.appendChild(rankCell);
+                row.appendChild(nameCell);
+                row.appendChild(schoolCell);
+                row.appendChild(scoreCell);
+                row.appendChild(timeCell);
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Update statistics
+            document.getElementById("totalParticipants").textContent = quizData.students.length;
+            
+            const scores = quizData.students.map(student => student.score);
+            const averageScore = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+            const highestScore = scores.length > 0 ? Math.max(...scores) : 0;
+            const lowestScore = scores.length > 0 ? Math.min(...scores) : 0;
+            
+            document.getElementById("averageScore").textContent = averageScore;
+            document.getElementById("highestScore").textContent = highestScore;
+            document.getElementById("lowestScore").textContent = lowestScore;
+        }
+
+        // Function to update ranking charts
+        function updateRankingCharts() {
+            const ctx = document.getElementById("rankingChart").getContext("2d");
+            
+            // Group scores by range
+            const scoreRanges = {
+                "91-100": 0,
+                "81-90": 0,
+                "71-80": 0,
+                "61-70": 0,
+                "51-60": 0,
+                "0-50": 0
+            };
+            
+            quizData.students.forEach(student => {
+                const score = student.score;
+                
+                if (score >= 91) {
+                    scoreRanges["91-100"]++;
+                } else if (score >= 81) {
+                    scoreRanges["81-90"]++;
+                } else if (score >= 71) {
+                    scoreRanges["71-80"]++;
+                } else if (score >= 61) {
+                    scoreRanges["61-70"]++;
+                } else if (score >= 51) {
+                    scoreRanges["51-60"]++;
+                } else {
+                    scoreRanges["0-50"]++;
+                }
+            });
+            
+            // Create chart
+            if (window.rankingChart) {
+                window.rankingChart.destroy();
+            }
+            
+            window.rankingChart = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: Object.keys(scoreRanges),
+                    datasets: [{
+                        label: "Jumlah Siswa",
+                        data: Object.values(scoreRanges),
+                        backgroundColor: [
+                            "rgba(54, 162, 235, 0.7)",
+                            "rgba(75, 192, 192, 0.7)",
+                            "rgba(255, 206, 86, 0.7)",
+                            "rgba(255, 159, 64, 0.7)",
+                            "rgba(255, 99, 132, 0.7)",
+                            "rgba(153, 102, 255, 0.7)"
+                        ],
+                        borderColor: [
+                            "rgba(54, 162, 235, 1)",
+                            "rgba(75, 192, 192, 1)",
+                            "rgba(255, 206, 86, 1)",
+                            "rgba(255, 159, 64, 1)",
+                            "rgba(255, 99, 132, 1)",
+                            "rgba(153, 102, 255, 1)"
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: "Distribusi Nilai Siswa"
+                        },
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Function to update school filter
+        function updateSchoolFilter() {
+            const filterSelect = document.getElementById("filterSekolah");
+            filterSelect.innerHTML = '<option value="all">Semua Sekolah</option>';
+            
+            // Get unique schools
+            const schools = [...new Set(quizData.students.map(student => student.school))];
+            
+            // Add options
+            schools.forEach(school => {
+                const option = document.createElement("option");
+                option.value = school;
+                option.textContent = school;
+                filterSelect.appendChild(option);
+            });
+        }
+
+        // Function to update export school filter
+        function updateExportSchoolFilter() {
+            const filterSelect = document.getElementById("exportFilterSekolah");
+            filterSelect.innerHTML = '<option value="all">Semua Sekolah</option>';
+            
+            // Get unique schools
+            const schools = [...new Set(quizData.students.map(student => student.school))];
+            
+            // Add options
+            schools.forEach(school => {
+                const option = document.createElement("option");
+                option.value = school;
+                option.textContent = school;
+                filterSelect.appendChild(option);
+            });
+        }
+
+        // Function to update rekap table
+        function updateRekapTable() {
+            const tableBody = document.getElementById("rekapTableBody");
+            tableBody.innerHTML = "";
+            
+            const filterSchool = document.getElementById("filterSekolah").value;
+            const sortBy = document.getElementById("sortBy").value;
+            
+            // Filter students
+            let filteredStudents = [...quizData.students];
+            
+            if (filterSchool !== "all") {
+                filteredStudents = filteredStudents.filter(student => student.school === filterSchool);
+            }
+            
+            // Sort students
+            switch (sortBy) {
+                case "score-desc":
+                    filteredStudents.sort((a, b) => b.score - a.score);
+                    break;
+                case "score-asc":
+                    filteredStudents.sort((a, b) => a.score - b.score);
+                    break;
+                case "name-asc":
+                    filteredStudents.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case "name-desc":
+                    filteredStudents.sort((a, b) => b.name.localeCompare(a.name));
+                    break;
+                case "time-desc":
+                    filteredStudents.sort((a, b) => new Date(b.time) - new Date(a.time));
+                    break;
+                case "time-asc":
+                    filteredStudents.sort((a, b) => new Date(a.time) - new Date(b.time));
+                    break;
+            }
+            
+            // Add rows to table
+            filteredStudents.forEach((student, index) => {
+                const row = document.createElement("tr");
+                
+                const noCell = document.createElement("td");
+                noCell.textContent = index + 1;
+                
+                const nameCell = document.createElement("td");
+                nameCell.textContent = student.name;
+                
+                const schoolCell = document.createElement("td");
+                schoolCell.textContent = student.school;
+                
+                const scoreCell = document.createElement("td");
+                scoreCell.innerHTML = `<span class="badge ${getScoreBadgeClass(student.score)}">${student.score}</span>`;
+                
+                const correctCell = document.createElement("td");
+                correctCell.textContent = student.correctAnswers;
+                
+                const wrongCell = document.createElement("td");
+                wrongCell.textContent = student.wrongAnswers;
+                
+                const timeCell = document.createElement("td");
+                timeCell.textContent = formatDate(student.time);
+                
+                row.appendChild(noCell);
+                row.appendChild(nameCell);
+                row.appendChild(schoolCell);
+                row.appendChild(scoreCell);
+                row.appendChild(correctCell);
+                row.appendChild(wrongCell);
+                row.appendChild(timeCell);
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Function to update rekap charts
+        function updateRekapCharts() {
+            // Score distribution chart
+            const scoreCtx = document.getElementById("scoreDistributionChart").getContext("2d");
+            
+            // Group scores by range
+            const scoreRanges = {
+                "91-100": 0,
+                "81-90": 0,
+                "71-80": 0,
+                "61-70": 0,
+                "51-60": 0,
+                "0-50": 0
+            };
+            
+            quizData.students.forEach(student => {
+                const score = student.score;
+                
+                if (score >= 91) {
+                    scoreRanges["91-100"]++;
+                } else if (score >= 81) {
+                    scoreRanges["81-90"]++;
+                } else if (score >= 71) {
+                    scoreRanges["71-80"]++;
+                } else if (score >= 61) {
+                    scoreRanges["61-70"]++;
+                } else if (score >= 51) {
+                    scoreRanges["51-60"]++;
+                } else {
+                    scoreRanges["0-50"]++;
+                }
+            });
+            
+            // Create score distribution chart
+            if (window.scoreDistributionChart) {
+                window.scoreDistributionChart.destroy();
+            }
+            
+            window.scoreDistributionChart = new Chart(scoreCtx, {
+                type: "pie",
+                data: {
+                    labels: Object.keys(scoreRanges),
+                    datasets: [{
+                        data: Object.values(scoreRanges),
+                        backgroundColor: [
+                            "rgba(54, 162, 235, 0.7)",
+                            "rgba(75, 192, 192, 0.7)",
+                            "rgba(255, 206, 86, 0.7)",
+                            "rgba(255, 159, 64, 0.7)",
+                            "rgba(255, 99, 132, 0.7)",
+                            "rgba(153, 102, 255, 0.7)"
+                        ],
+                        borderColor: [
+                            "rgba(54, 162, 235, 1)",
+                            "rgba(75, 192, 192, 1)",
+                            "rgba(255, 206, 86, 1)",
+                            "rgba(255, 159, 64, 1)",
+                            "rgba(255, 99, 132, 1)",
+                            "rgba(153, 102, 255, 1)"
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: "Distribusi Nilai Siswa"
+                        },
+                        legend: {
+                            position: "right"
+                        }
+                    }
+                }
+            });
+            
+            // School comparison chart
+            const schoolCtx = document.getElementById("schoolComparisonChart").getContext("2d");
+            
+            // Group scores by school
+            const schoolData = {};
+            
+            quizData.students.forEach(student => {
+                if (!schoolData[student.school]) {
+                    schoolData[student.school] = {
+                        totalScore: 0,
+                        count: 0
+                    };
+                }
+                
+                schoolData[student.school].totalScore += student.score;
+                schoolData[student.school].count++;
+            });
+            
+            // Calculate average score for each school
+            const schools = Object.keys(schoolData);
+            const averageScores = schools.map(school => {
+                return Math.round(schoolData[school].totalScore / schoolData[school].count);
+            });
+            
+            // Create school comparison chart
+            if (window.schoolComparisonChart) {
+                window.schoolComparisonChart.destroy();
+            }
+            
+            window.schoolComparisonChart = new Chart(schoolCtx, {
+                type: "bar",
+                data: {
+                    labels: schools,
+                    datasets: [{
+                        label: "Rata-rata Nilai",
+                        data: averageScores,
+                        backgroundColor: "rgba(54, 162, 235, 0.7)",
+                        borderColor: "rgba(54, 162, 235, 1)",
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: "Perbandingan Rata-rata Nilai per Sekolah"
+                        },
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Function to update export table
+        function updateExportTable() {
+            const tableBody = document.getElementById("exportTableBody");
+            tableBody.innerHTML = "";
+            
+            const filterSchool = document.getElementById("exportFilterSekolah").value;
+            const sortBy = document.getElementById("exportSortBy").value;
+            
+            // Filter students
+            let filteredStudents = [...quizData.students];
+            
+            if (filterSchool !== "all") {
+                filteredStudents = filteredStudents.filter(student => student.school === filterSchool);
+            }
+            
+            // Sort students
+            switch (sortBy) {
+                case "score-desc":
+                    filteredStudents.sort((a, b) => b.score - a.score);
+                    break;
+                case "score-asc":
+                    filteredStudents.sort((a, b) => a.score - b.score);
+                    break;
+                case "name-asc":
+                    filteredStudents.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case "name-desc":
+                    filteredStudents.sort((a, b) => b.name.localeCompare(a.name));
+                    break;
+                case "time-desc":
+                    filteredStudents.sort((a, b) => new Date(b.time) - new Date(a.time));
+                    break;
+                case "time-asc":
+                    filteredStudents.sort((a, b) => new Date(a.time) - new Date(b.time));
+                    break;
+            }
+            
+            // Add rows to table
+            filteredStudents.forEach((student, index) => {
+                const row = document.createElement("tr");
+                
+                const noCell = document.createElement("td");
+                noCell.textContent = index + 1;
+                
+                const nameCell = document.createElement("td");
+                nameCell.textContent = student.name;
+                
+                const schoolCell = document.createElement("td");
+                schoolCell.textContent = student.school;
+                
+                const scoreCell = document.createElement("td");
+                scoreCell.innerHTML = `<span class="badge ${getScoreBadgeClass(student.score)}">${student.score}</span>`;
+                
+                const correctCell = document.createElement("td");
+                correctCell.textContent = student.correctAnswers;
+                
+                const wrongCell = document.createElement("td");
+                wrongCell.textContent = student.wrongAnswers;
+                
+                const timeCell = document.createElement("td");
+                timeCell.textContent = formatDate(student.time);
+                
+                row.appendChild(noCell);
+                row.appendChild(nameCell);
+                row.appendChild(schoolCell);
+                row.appendChild(scoreCell);
+                row.appendChild(correctCell);
+                row.appendChild(wrongCell);
+                row.appendChild(timeCell);
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Function to export to Excel
+        function exportToExcel() {
+            const filterSchool = document.getElementById("exportFilterSekolah").value;
+            const sortBy = document.getElementById("exportSortBy").value;
+            const fileName = document.getElementById("exportFileName").value || "Rekap_Nilai_Bahasa_Indonesia";
+            const sheetName = document.getElementById("exportSheetName").value || "Nilai_Siswa";
+            
+            // Filter students
+            let filteredStudents = [...quizData.students];
+            
+            if (filterSchool !== "all") {
+                filteredStudents = filteredStudents.filter(student => student.school === filterSchool);
+            }
+            
+            // Sort students
+            switch (sortBy) {
+                case "score-desc":
+                    filteredStudents.sort((a, b) => b.score - a.score);
+                    break;
+                case "score-asc":
+                    filteredStudents.sort((a, b) => a.score - b.score);
+                    break;
+                case "name-asc":
+                    filteredStudents.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case "name-desc":
+                    filteredStudents.sort((a, b) => b.name.localeCompare(a.name));
+                    break;
+                case "time-desc":
+                    filteredStudents.sort((a, b) => new Date(b.time) - new Date(a.time));
+                    break;
+                case "time-asc":
+                    filteredStudents.sort((a, b) => new Date(a.time) - new Date(b.time));
+                    break;
+            }
+            
+            // Create worksheet data
+            const wsData = [
+                ["No", "Nama Siswa", "Nama Sekolah", "Nilai", "Jawaban Benar", "Jawaban Salah", "Waktu"]
+            ];
+            
+            filteredStudents.forEach((student, index) => {
+                wsData.push([
+                    index + 1,
+                    student.name,
+                    student.school,
+                    student.score,
+                    student.correctAnswers,
+                    student.wrongAnswers,
+                    formatDate(student.time)
+                ]);
+            });
+            
+            // Create worksheet
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            
+            // Generate Excel file
+            const wbout = XLSX.write(wb, { bookType: "xlsx", type: "binary" });
+            
+            // Convert to blob and save
+            function s2ab(s) {
+                const buf = new ArrayBuffer(s.length);
+                const view = new Uint8Array(buf);
+                for (let i = 0; i < s.length; i++) {
+                    view[i] = s.charCodeAt(i) & 0xFF;
+                }
+                return buf;
+            }
+            
+            const blob = new Blob([s2ab(wbout)], { type: "application/octet-stream" });
+            saveAs(blob, fileName + ".xlsx");
+        }
+
+        // Helper function to format date
+        function formatDate(date) {
+            if (!date) return "-";
+            
+            const d = new Date(date);
+            const day = String(d.getDate()).padStart(2, "0");
+            const month = String(d.getMonth() + 1).padStart(2, "0");
+            const year = d.getFullYear();
+            const hours = String(d.getHours()).padStart(2, "0");
+            const minutes = String(d.getMinutes()).padStart(2, "0");
+            
+            return `${day}/${month}/${year} ${hours}:${minutes}`;
+        }
+
+        // Helper function to get score badge class
+        function getScoreBadgeClass(score) {
+            if (score >= 90) {
+                return "badge-success";
+            } else if (score >= 75) {
+                return "badge-primary";
+            } else if (score >= 60) {
+                return "badge-warning";
+            } else {
+                return "badge-danger";
+            }
+        }
+
+        // Function to create confetti effect
+        function createConfetti() {
+            const confettiCount = 100;
+            const colors = ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff", "#00ffff"];
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement("div");
+                confetti.className = "confetti";
+                confetti.style.left = Math.random() * 100 + "vw";
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + "s";
+                confetti.style.animationDelay = Math.random() * 5 + "s";
+                
+                document.body.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, 8000);
+            }
+        }
+
+        // Function to add sample data for testing
+        function addSampleData() {
+            const sampleStudents = [
+                {
+                    name: "Budi Santoso",
+                    school: "SD Negeri 1 Jakarta",
+                    score: 90,
+                    correctAnswers: 9,
+                    wrongAnswers: 1,
+                    time: new Date(2023, 8, 15, 10, 30)
+                },
+                {
+                    name: "Siti Nurhaliza",
+                    school: "SD Negeri 1 Jakarta",
+                    score: 80,
+                    correctAnswers: 8,
+                    wrongAnswers: 2,
+                    time: new Date(2023, 8, 15, 11, 0)
+                },
+                {
+                    name: "Ahmad Rizki",
+                    school: "SD Islam Al-Azhar",
+                    score: 100,
+                    correctAnswers: 10,
+                    wrongAnswers: 0,
+                    time: new Date(2023, 8, 16, 9, 15)
+                },
+                {
+                    name: "Dewi Lestari",
+                    school: "SD Islam Al-Azhar",
+                    score: 70,
+                    correctAnswers: 7,
+                    wrongAnswers: 3,
+                    time: new Date(2023, 8, 16, 10, 0)
+                },
+                {
+                    name: "Rudi Hartono",
+                    school: "SD Katolik Santa Maria",
+                    score: 60,
+                    correctAnswers: 6,
+                    wrongAnswers: 4,
+                    time: new Date(2023, 8, 17, 8, 45)
+                }
+            ];
+            
+            quizData.students = [...sampleStudents];
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'968188c036befd6b',t:'MTc1NDAxMTQ0OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
